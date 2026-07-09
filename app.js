@@ -15,10 +15,14 @@ const modelSelect = document.getElementById("model-select");
 const keyInput = document.getElementById("key-input");
 const keySave = document.getElementById("key-save");
 const keyLink = document.getElementById("key-link");
+const dialoguesEl = document.getElementById("dialogues");
+const dialoguesToggle = document.getElementById("dialogues-toggle");
+const dialogueListEl = document.getElementById("dialogue-list");
 
 const LENSES = ["TELOS", "EPISTEME", "ONTOS", "ETHOS", "MORPHE", "KAIROS", "ELENCHUS", "OCKHAM"];
 const TAG_OPEN = "<refined_prompt>";
 const TAG_CLOSE = "</refined_prompt>";
+const MAX_SAVED = 50;
 
 // Full conversation as sent to the API (assistant turns keep the tags so the
 // model sees its own running draft).
@@ -63,10 +67,120 @@ keySave.addEventListener("click", () => {
   if (keyInput.value.trim()) settingsEl.classList.add("hidden");
 });
 
-settingsToggle.addEventListener("click", () => settingsEl.classList.toggle("hidden"));
+settingsToggle.addEventListener("click", () => {
+  settingsEl.classList.toggle("hidden");
+  dialoguesEl.classList.add("hidden");
+});
 
 renderSettings();
 if (!store.keyFor(store.provider)) settingsEl.classList.remove("hidden");
+
+// ---------- saved dialogues (auto-saved to localStorage) ----------
+let convoId = localStorage.getItem("bp-active-convo") || null;
+
+function allConvos() {
+  try {
+    return JSON.parse(localStorage.getItem("bp-convos")) || [];
+  } catch {
+    return [];
+  }
+}
+
+function persistConvo() {
+  if (!history.length) return;
+  if (!convoId) convoId = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const title = (history.find((m) => m.role === "user")?.content || "Untitled").slice(0, 80);
+  const list = allConvos().filter((c) => c.id !== convoId);
+  list.unshift({ id: convoId, title, updatedAt: Date.now(), history, refinedPrompt });
+  localStorage.setItem("bp-convos", JSON.stringify(list.slice(0, MAX_SAVED)));
+  localStorage.setItem("bp-active-convo", convoId);
+}
+
+function resetView() {
+  refinedPrompt = "";
+  copyBtn.disabled = true;
+  refinedEl.textContent = "The refined prompt will take shape here as you answer…";
+  refinedEl.classList.add("empty");
+  [...messagesEl.querySelectorAll(".msg:not(.intro)")].forEach((el) => el.remove());
+}
+
+function loadConvo(id) {
+  const convo = allConvos().find((c) => c.id === id);
+  if (!convo) return;
+  convoId = convo.id;
+  history = convo.history;
+  localStorage.setItem("bp-active-convo", convoId);
+  resetView();
+  let lastDraft = convo.refinedPrompt || "";
+  for (const m of history) {
+    if (m.role === "user") {
+      addMessage("user", m.content);
+    } else {
+      const { visible, draft } = splitAssistantText(m.content);
+      addMessage("assistant", visible);
+      if (draft) lastDraft = draft;
+    }
+  }
+  if (lastDraft) setRefined(lastDraft);
+  dialoguesEl.classList.add("hidden");
+  inputEl.focus();
+}
+
+function deleteConvo(id) {
+  localStorage.setItem("bp-convos", JSON.stringify(allConvos().filter((c) => c.id !== id)));
+  if (id === convoId) {
+    convoId = null;
+    history = [];
+    localStorage.removeItem("bp-active-convo");
+    resetView();
+  }
+  renderDialogueList();
+}
+
+function renderDialogueList() {
+  const list = allConvos();
+  dialogueListEl.innerHTML = "";
+  if (!list.length) {
+    const li = document.createElement("li");
+    li.className = "dialogues-empty";
+    li.textContent = "Nothing saved yet — dialogues appear here automatically once you start one.";
+    dialogueListEl.appendChild(li);
+    return;
+  }
+  for (const convo of list) {
+    const li = document.createElement("li");
+    li.className = "dialogue-item" + (convo.id === convoId ? " active" : "");
+
+    const title = document.createElement("span");
+    title.className = "d-title";
+    title.textContent = convo.title;
+
+    const date = document.createElement("span");
+    date.className = "d-date";
+    date.textContent = new Date(convo.updatedAt).toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+    });
+
+    const del = document.createElement("button");
+    del.className = "d-delete";
+    del.title = "Delete this dialogue";
+    del.textContent = "✕";
+    del.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteConvo(convo.id);
+    });
+
+    li.append(title, date, del);
+    li.addEventListener("click", () => loadConvo(convo.id));
+    dialogueListEl.appendChild(li);
+  }
+}
+
+dialoguesToggle.addEventListener("click", () => {
+  renderDialogueList();
+  dialoguesEl.classList.toggle("hidden");
+  settingsEl.classList.add("hidden");
+});
 
 // ---------- rendering ----------
 function escapeHtml(s) {
@@ -169,6 +283,7 @@ async function send(text) {
 
   if (!errored) {
     history.push({ role: "assistant", content: full });
+    persistConvo();
   } else {
     history.pop(); // let the user resend the same message
   }
@@ -202,10 +317,17 @@ copyBtn.addEventListener("click", async () => {
 
 newBtn.addEventListener("click", () => {
   history = [];
-  refinedPrompt = "";
-  copyBtn.disabled = true;
-  refinedEl.textContent = "The refined prompt will take shape here as you answer…";
-  refinedEl.classList.add("empty");
-  [...messagesEl.querySelectorAll(".msg:not(.intro)")].forEach((el) => el.remove());
+  convoId = null;
+  localStorage.removeItem("bp-active-convo");
+  resetView();
+  dialoguesEl.classList.add("hidden");
   inputEl.focus();
 });
+
+// Restore the active dialogue on page load (e.g. after a refresh)
+if (convoId && allConvos().some((c) => c.id === convoId)) {
+  loadConvo(convoId);
+} else {
+  convoId = null;
+  localStorage.removeItem("bp-active-convo");
+}

@@ -16,10 +16,16 @@
       </div>
     </div>
     <div class="header-actions">
+      <button id="dialogues-toggle" class="ghost-btn" title="Saved conversations">Dialogues</button>
       <button id="settings-toggle" class="ghost-btn" title="Provider &amp; API key">Settings</button>
       <button id="new-dialogue" class="ghost-btn" title="Start over">New dialogue</button>
     </div>
   </header>
+
+  <div id="dialogues" class="dialogues hidden">
+    <ul id="dialogue-list" class="dialogue-list"></ul>
+    <p class="settings-note" id="dialogues-note">Dialogues are saved automatically in this browser as you chat. They stay on this device only.</p>
+  </div>
 
   <div id="settings" class="settings hidden">
     <div class="settings-row">

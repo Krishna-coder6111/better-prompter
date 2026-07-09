@@ -32,6 +32,10 @@ Each philosophical discipline exposes a different category of hidden assumption 
 
 The AI asks only the 2–3 highest-leverage questions per round (never a questionnaire), labels each with its lens, and stops when further examination would only yield marginal improvement.
 
+## Saved dialogues
+
+Conversations auto-save to your browser's localStorage as you chat (up to 50, newest first). The **Dialogues** button reopens past sessions — you can continue them, copy their refined prompts, or delete them. A refresh restores whatever you were working on. Like your API key, saved dialogues live on that device/browser only.
+
 ## Run locally
 
 ```sh
