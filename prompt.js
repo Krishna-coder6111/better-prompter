@@ -1,4 +1,4 @@
-// The soul of Better Prompter: a Socratic interlocutor whose questions are
+// The soul of Socratic Prompter: a Socratic interlocutor whose questions are
 // drawn from the classical branches of philosophy. Each lens exposes a
 // different category of hidden assumption in a vague prompt.
 

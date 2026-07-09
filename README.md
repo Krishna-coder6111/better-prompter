@@ -1,6 +1,8 @@
-# Better Prompter — φ
+# Socratic Prompter — φ
 
 > "Philosophy teaches you to ask the right questions."
+
+**Live:** https://krishna-coder6111.github.io/socratic-prompter/
 
 A web app where an AI **doesn't answer your prompt — it examines it**. You bring a rough prompt ("write me a cover letter that sounds good") and the AI plays Socratic interlocutor: a few pointed questions at a time, each drawn from a philosophical lens, until what you *actually* want is on the table. A refined, self-contained prompt takes shape live in the side panel as you answer.
 

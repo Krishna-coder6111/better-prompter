@@ -34,4 +34,4 @@ http
       res.end(data);
     });
   })
-  .listen(PORT, () => console.log(`Better Prompter (static) at http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`Socratic Prompter (static) at http://localhost:${PORT}`));

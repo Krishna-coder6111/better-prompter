@@ -1,4 +1,4 @@
-# Deploys Better Prompter to GitHub Pages.
+# Deploys Socratic Prompter to GitHub Pages.
 # Prerequisite: gh auth login --web   (one-time GitHub sign-in)
 $ErrorActionPreference = "Continue"
 
@@ -12,7 +12,7 @@ if ($LASTEXITCODE -ne 0) {
 # Create the public repo and push (or just push if the remote already exists)
 $hasOrigin = git remote | Select-String -Quiet "^origin$"
 if (-not $hasOrigin) {
-  gh repo create better-prompter --public --source . --remote origin --push
+  gh repo create socratic-prompter --public --source . --remote origin --push
   if ($LASTEXITCODE -ne 0) { Write-Host "Repo creation failed - see message above."; exit 1 }
 } else {
   git push -u origin main
