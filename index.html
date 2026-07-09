@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Better Prompter — ask the right questions</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="phi">&phi;</span>
+      <div>
+        <h1>Better Prompter</h1>
+        <p class="tagline">Philosophy teaches you to ask the right questions.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="settings-toggle" class="ghost-btn" title="Provider &amp; API key">Settings</button>
+      <button id="new-dialogue" class="ghost-btn" title="Start over">New dialogue</button>
+    </div>
+  </header>
+
+  <div id="settings" class="settings hidden">
+    <div class="settings-row">
+      <label>Provider
+        <select id="provider-select">
+          <option value="gemini">Google Gemini — free tier</option>
+          <option value="anthropic">Anthropic Claude — paid</option>
+        </select>
+      </label>
+      <label>Model
+        <select id="model-select"></select>
+      </label>
+      <label class="key-label">API key
+        <input id="key-input" type="password" placeholder="paste your key" autocomplete="off" />
+      </label>
+      <button id="key-save" class="solid-btn">Save</button>
+    </div>
+    <p class="settings-note">
+      <a id="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free Gemini key here</a>
+      — no credit card needed. Your key is stored only in this browser and sent only to the provider you chose.
+    </p>
+  </div>
+
+  <main>
+    <section class="chat-pane">
+      <div id="messages" class="messages">
+        <div class="msg assistant intro">
+          <p>Bring me a rough prompt — or just a half-formed wish — and I'll examine it the way Socrates would: a few pointed questions at a time, each drawn from a philosophical lens, until what you <em>actually</em> want is on the table.</p>
+          <p class="lens-legend">
+            <span class="lens telos">TELOS&nbsp;·&nbsp;purpose</span>
+            <span class="lens episteme">EPISTEME&nbsp;·&nbsp;knowledge</span>
+            <span class="lens ontos">ONTOS&nbsp;·&nbsp;definitions</span>
+            <span class="lens ethos">ETHOS&nbsp;·&nbsp;values</span>
+            <span class="lens morphe">MORPHE&nbsp;·&nbsp;form</span>
+            <span class="lens kairos">KAIROS&nbsp;·&nbsp;audience</span>
+            <span class="lens elenchus">ELENCHUS&nbsp;·&nbsp;the negative test</span>
+            <span class="lens ockham">OCKHAM&nbsp;·&nbsp;scope</span>
+          </p>
+        </div>
+      </div>
+      <form id="composer" class="composer">
+        <textarea id="input" rows="3" placeholder="Paste your rough prompt, e.g. &quot;write me a cover letter that sounds good&quot;"></textarea>
+        <button id="send" class="solid-btn" type="submit">Examine</button>
+      </form>
+    </section>
+
+    <aside class="prompt-pane">
+      <div class="prompt-pane-header">
+        <h2>Refined prompt</h2>
+        <button id="copy-prompt" class="ghost-btn" disabled>Copy</button>
+      </div>
+      <pre id="refined-prompt" class="refined-prompt empty">The refined prompt will take shape here as you answer&hellip;</pre>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
