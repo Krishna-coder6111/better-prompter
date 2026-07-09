@@ -19,9 +19,10 @@ if (-not $hasOrigin) {
 }
 
 # Enable GitHub Pages, serving the main branch root (a failure here usually
-# just means Pages is already enabled - the script continues either way)
-gh api -X POST repos/{owner}/{repo}/pages -f "source[branch]=main" -f "source[path]=/"
+# just means Pages is already enabled - the script continues either way).
+# Note: the {owner}/{repo} path must be quoted or PowerShell mangles the braces.
+gh api -X POST "repos/{owner}/{repo}/pages" -f "source[branch]=main" -f "source[path]=/"
 
-$url = gh api repos/{owner}/{repo}/pages -q .html_url
+$url = gh api "repos/{owner}/{repo}/pages" -q .html_url
 Write-Host ""
 Write-Host "Done. Your app will be live in about a minute at: $url"
